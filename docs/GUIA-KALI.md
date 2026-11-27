@@ -39,7 +39,13 @@ Necesitas:
 1. Con el pendrive puesto, **reinicia** y pulsa la tecla del menú de arranque (en Medion suele
    ser **F10** u **F11**; si no aparece, entra en la BIOS con **F2** y pon el USB primero).
    Si dice algo de *Secure Boot*, desactívalo en la BIOS.
-2. Elige **Graphical install** y responde:
+2. **Antes de instalar, prueba tu hardware en modo Live** (no toca el disco): en el menú del
+   pendrive elige **Live system (amd64)** y comprueba que funcionan el **wifi**, el **sonido**
+   (altavoces y, si usas proyector o TV, el HDMI), el **touchpad** y el **brillo**.
+   El sonido es lo más delicado en este portátil (chip ES8336). Si algo no va en el Live,
+   **para aquí**: tus datos y CachyOS siguen intactos. Reinicia, quita el pendrive y consúltalo.
+   Si todo va bien, reinicia y vuelve a arrancar desde el pendrive.
+3. Elige **Graphical install** y responde:
    - Idioma **Español**, país **España**, teclado **Español**.
    - Nombre del equipo: `kali-deox`. Usuario: `deox` (y una contraseña buena).
    - Particionado: **Guiado – utilizar todo el disco y configurar LVM cifrado**.
@@ -48,7 +54,10 @@ Necesitas:
    - Software: marca **Xfce** (escritorio de reserva, por si algo falla) y
      **default tools** (o desmárcalo y elige luego en el paso 30, con más opciones).
    - Instalar GRUB en el disco principal: **sí**.
-3. Al terminar, quita el pendrive y reinicia.
+4. Al terminar, quita el pendrive y reinicia.
+   Si el portátil no arranca Kali o se queda en negro, es que la BIOS aún apunta al cargador
+   antiguo de CachyOS (Limine). Pulsa **F10/F11**, elige **kali** y, ya dentro, deja Kali
+   como primera opción con `sudo efibootmgr` (ver "Si algo va mal").
 
 ## Parte 3 · Primer arranque en Kali (≈ 1 h, casi todo descargas)
 
@@ -87,6 +96,9 @@ Pulsa **`SUPER + F1`** para ver los atajos.
 | No aparece el login nuevo | `Ctrl+Alt+F2`, entra, y `sudo systemctl enable greetd` (o vuelve a lightdm: `sudo systemctl disable greetd && sudo systemctl enable lightdm`). |
 | Una actualización rompió algo | `sudo timeshift --restore` (ver `scripts/50-snapshots.sh`). |
 | La barra desapareció | `SUPER + SHIFT + W`. |
+| Arranca a una pantalla vacía o a "Limine" | Queda la entrada de arranque de CachyOS. Arranca Kali con **F10/F11**, mira `sudo efibootmgr` y borra la entrada vieja con `sudo efibootmgr -b XXXX -B` (XXXX = el número de la línea "Limine"). |
+| No hay sonido | `sudo apt install firmware-sof-signed alsa-ucm-conf` y reinicia. Comprueba con `aplay -l` que sale `sof-essx8336`. |
+| No suena por HDMI (TV/proyector) | Tu chip solo muestra el HDMI con el perfil "pro-audio": `pactl set-card-profile alsa_card.pci-0000_00_1f.3-platform-sof-essx8336 pro-audio` y elige la salida **"Pro 5"** en `pavucontrol`. Se recuerda tras reiniciar. |
 | Wifi no va | `nmcli device wifi list` y `nmcli device wifi connect "RED" --ask`. |
 | Quiero cambiar algo de Hyprland | Edita `~/.config/hypr/usuario.lua` y `SUPER + SHIFT + R`. |
 

@@ -124,10 +124,10 @@ restaurar() {
     if [ -f "$tmp/firefox.tar" ]; then
       mkdir -p "$HOME/kali-deox-restaurado"
       tar -C "$HOME/kali-deox-restaurado" -xf "$tmp/firefox.tar"
-      aviso "Perfil de Firefox en ~/kali-deox-restaurado/.mozilla (NO activado):"
+      aviso "Perfil de Firefox en ~/kali-deox-restaurado/ (carpeta .mozilla o .config/mozilla; NO activado):"
       echo "     Kali usa Firefox ESR (más antiguo que el de CachyOS) y un perfil más nuevo puede"
       echo "     dar problemas. Lo seguro: usa Firefox Sync, o importa marcadores desde"
-      echo "     ~/kali-deox-restaurado/.mozilla/firefox/*/bookmarkbackups/"
+      echo "     ~/kali-deox-restaurado/{.mozilla,.config/mozilla}/firefox/*/bookmarkbackups/"
     fi
   fi
   ok "Restauración terminada."

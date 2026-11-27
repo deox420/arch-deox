@@ -102,6 +102,18 @@ elegir_destino() {
     [ "${KALI_DEOX_PERMITIR_MISMO_DISCO:-0}" = 1 ] || morir "Usa un disco externo."
   fi
   [ -w "$d" ] || morir "No puedo escribir en $d."
+  # exFAT/NTFS no guardan permisos, dueños ni enlaces: con 'rsync -a' la copia
+  # falla (código 23) y el script se cortaría. FAT32 además no admite ficheros
+  # de más de 4 GB, así que lo rechazo.
+  local fs; fs="$(findmnt -no FSTYPE --target "$d" | head -1)"
+  case "$fs" in
+    vfat|msdos) morir "El disco está en FAT32 ($fs): no admite ficheros de más de 4 GB. Formatéalo en ext4 o exFAT." ;;
+    exfat|ntfs|ntfs3|fuseblk)
+      aviso "Disco en $fs: copio solo contenido y fechas (sin permisos ni enlaces simbólicos)."
+      aviso "Para una copia exacta, mejor formatearlo en ext4."
+      RSYNC_OPTS=(-rt --modify-window=2) ;;
+    *) RSYNC_OPTS=(-aHAX) ;;
+  esac
   DESTINO="$d/kali-deox-migracion"
   mkdir -p "$DESTINO"
   guardar_estado destino "$d"
@@ -130,13 +142,34 @@ copia() {
     [ -d "$HOME/$e" ] && extra+=("$e") && printf '     %-12s %-45s %s\n' "EXTRA" "~/$e" "$(du -sh "$HOME/$e" | cut -f1)" \
       && total=$((total + $(du -sk "$HOME/$e" | cut -f1)))
   done
+  # Carpetas de tu home que NO entran en la copia: que se vean antes de borrar el disco.
+  local incluidas=" " c n
+  for t in "${tipos[@]}"; do incluidas+="$(xdg-user-dir "$t" 2>/dev/null || true) "; done
+  for e in "${extra[@]}"; do incluidas+="$HOME/$e "; done
+  local fuera=()
+  for c in "$HOME"/*/; do
+    c="${c%/}"; n="$(basename "$c")"
+    [[ "$incluidas" == *" $c "* ]] || [ "$c" = "$REPO" ] && continue
+    fuera+=("$n")
+  done
+  if [ "${#fuera[@]}" -gt 0 ]; then
+    aviso "Estas carpetas de tu home NO se copian salvo que las añadas ahora:"
+    for n in "${fuera[@]}"; do printf '       ~/%-30s %s\n' "$n" "$(du -sh "$HOME/$n" 2>/dev/null | cut -f1)"; done
+  fi
+  aviso "Tampoco se copian las carpetas ocultas (~/.config, ~/.local/share: partidas de Steam, ajustes de apps…)."
+  echo "   ¿Otras carpetas de tu home que quieras copiar? (nombres separados por espacio, Enter = no)"
+  local mas=() m
+  [ "${KALI_DEOX_SI:-0}" = 1 ] || read -rp "   > " -a mas
+  for m in ${mas[@]+"${mas[@]}"}; do
+    if [ -d "$HOME/$m" ]; then
+      extra+=("$m"); total=$((total + $(du -sk "$HOME/$m" | cut -f1)))
+    else
+      aviso "No existe ~/$m (la salto)"
+    fi
+  done
   local libre; libre=$(df --output=avail -k "$DESTINO" | tail -1)
   echo "     Total ≈ $((total / 1024)) MB · libre en destino ≈ $((libre / 1024)) MB"
   [ "$libre" -gt $((total + 1048576)) ] || morir "No cabe (deja al menos 1 GB de margen)."
-  echo "   ¿Otras carpetas de tu home que quieras copiar? (nombres separados por espacio, Enter = no)"
-  local mas=()
-  [ "${KALI_DEOX_SI:-0}" = 1 ] || read -rp "   > " -a mas
-  for m in "${mas[@]}"; do [ -d "$HOME/$m" ] && extra+=("$m") || aviso "No existe ~/$m (la salto)"; done
 
   ask "¿Empiezo la copia?" || { aviso "Copia cancelada."; return 1; }
 
@@ -145,13 +178,14 @@ copia() {
     [ -n "$src" ] && [ "$src" != "$HOME" ] && [ -d "$src" ] || continue
     echo "   · $t"
     mkdir -p "$DESTINO/datos/$t"
-    rsync -aHAX --info=progress2 --no-inc-recursive "$src"/ "$DESTINO/datos/$t"/ 2>>"$LOG" \
-      || rsync -aH --info=progress2 "$src"/ "$DESTINO/datos/$t"/   # exFAT/NTFS no guardan ACL/xattr
+    rsync "${RSYNC_OPTS[@]}" --info=progress2 --no-inc-recursive "$src"/ "$DESTINO/datos/$t"/ 2>>"$LOG" \
+      || morir "Falló la copia de $src (detalles en $LOG)."
   done
   for e in "${extra[@]}"; do
     echo "   · ~/$e"
     mkdir -p "$DESTINO/datos/EXTRA/$e"
-    rsync -aH --info=progress2 "$HOME/$e"/ "$DESTINO/datos/EXTRA/$e"/
+    rsync "${RSYNC_OPTS[@]}" --info=progress2 "$HOME/$e"/ "$DESTINO/datos/EXTRA/$e"/ 2>>"$LOG" \
+      || morir "Falló la copia de ~/$e (detalles en $LOG)."
   done
 
   # Configuración útil y NO sensible.
@@ -171,20 +205,27 @@ copia() {
   local sens=()
   [ -d "$HOME/.ssh" ]   && sens+=(".ssh")   && echo "     · claves SSH (~/.ssh)"
   [ -d "$HOME/.gnupg" ] && sens+=(".gnupg") && echo "     · claves GPG (~/.gnupg)"
-  [ -d "$HOME/.mozilla/firefox" ] && echo "     · perfil de Firefox (marcadores, contraseñas guardadas…)"
+  # Firefox moderno guarda el perfil en ~/.config/mozilla/firefox; el clásico, en ~/.mozilla/firefox.
+  local ffdirs=() f
+  for f in .config/mozilla/firefox .mozilla/firefox; do [ -d "$HOME/$f" ] && ffdirs+=("$f"); done
+  [ "${#ffdirs[@]}" -gt 0 ] && printf '     · perfil de Firefox (marcadores, contraseñas guardadas…):%s\n' "$(printf ' ~/%s' "${ffdirs[@]}")"
   local wifi=0
   if [ -d /etc/NetworkManager/system-connections ] && ask "   ¿Incluyo tus redes wifi guardadas (necesita sudo)?"; then wifi=1; fi
   local ff=0
-  [ -d "$HOME/.mozilla/firefox" ] && ask "   ¿Incluyo el perfil de Firefox?" && ff=1
+  [ "${#ffdirs[@]}" -gt 0 ] && ask "   ¿Incluyo el perfil de Firefox?" && ff=1
   if [ "${#sens[@]}" -gt 0 ] || [ "$wifi" = 1 ] || [ "$ff" = 1 ]; then
     local tmp; tmp="$(mktemp -d)"; chmod 700 "$tmp"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmp'" RETURN
     [ "${#sens[@]}" -gt 0 ] && tar -C "$HOME" -cf "$tmp/home-secretos.tar" "${sens[@]}"
-    [ "$ff" = 1 ] && tar -C "$HOME" -cf "$tmp/firefox.tar" .mozilla/firefox
+    [ "$ff" = 1 ] && tar -C "$HOME" -cf "$tmp/firefox.tar" "${ffdirs[@]}"
     if [ "$wifi" = 1 ]; then
-      sudo tar -C /etc/NetworkManager -cf "$tmp/wifi.tar" system-connections
-      sudo chown "$USER" "$tmp/wifi.tar"
+      if sudo tar -C /etc/NetworkManager -cf "$tmp/wifi.tar" system-connections; then
+        sudo chown "$USER" "$tmp/wifi.tar"
+      else
+        rm -f "$tmp/wifi.tar"
+        aviso "No pude leer las redes wifi (sudo falló): sigo sin ellas. En Kali tendrás que volver a conectarte."
+      fi
     fi
     local partes=()
     for f in home-secretos.tar firefox.tar wifi.tar; do [ -f "$tmp/$f" ] && partes+=("$f"); done
