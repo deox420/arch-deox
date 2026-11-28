@@ -17,11 +17,14 @@ Usuario `deox`, nuevo en Linux.
 4. **Seguridad de lo que se instala** (pedido expreso del usuario): todo paquete nuevo debe
    (a) existir en el repo oficial de Kali, (b) pasar `deox-auditar --simular` sin
    `[ACTUALIZA YA]`, y (c) no arrastrar servicios innecesarios (ej. exim4). Nada de repos de
-   terceros, PPAs, `curl | sh` ni binarios sueltos. Solo repos `kali-rolling` oficiales.
-   **Única excepción** (pedida por el usuario el 2026-11-28, porque no están en Kali): **VS Code**
-   desde el repo oficial de Microsoft (clave `BC52 8686 B50D 79E3 39D3 721C EB3E 94AD BE12 29CF`
-   comprobada antes de añadirlo) y **Obsidian** desde Flathub (app verificada). Las instala
-   `scripts/35-apps.sh`. No añadas más fuentes externas sin preguntar.
+   terceros, PPAs, `curl | sh` ni binarios sueltos. **Solo repos `kali-rolling` oficiales.**
+   **Si algo no está en Kali (o lo que hay está desfasado y sin parches)**, se puede usar una
+   alternativa segura y de confianza (repo oficial del propio fabricante, Flathub verificado…)
+   **solo después de investigarla**: quién la publica, firma/huella de la clave comprobada,
+   que se actualice sola, y documentarlo en `docs/SEGURIDAD.md`. Pregunta antes de añadirla.
+   Aplicado hasta ahora (2026-11-28): **VS Code** del repo de Microsoft (el `code-oss` de Kali
+   va por la 1.99, de hace más de un año; clave `BC52 8686 B50D 79E3 39D3 721C EB3E 94AD BE12 29CF`)
+   y **Obsidian** de Flathub (no existe en Kali; app verificada por sus autores). `scripts/35-apps.sh`.
 5. **Nunca** hagas commit de secretos (claves, `.gpg` de copias, contraseñas wifi).
 6. **Family-friendly:** el usuario es nuevo. Explica lo que haces, **en español**, cercano.
 7. **Antes de cada commit:** `bash tests/verificar.sh` (y en Kali con Hyprland instalado,

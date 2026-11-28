@@ -6,12 +6,17 @@ vulnerabilidades conocidas y esté al día"*. Así se cumple en este kit.
 ## 1. Solo fuentes oficiales y verificadas
 - **Todo** sale del repositorio oficial `kali-rolling`. Nada de PPAs, repos de terceros,
   `curl | sh`, binarios sueltos ni compilar desde GitHub.
-- **Excepción pedida por ti** (no existen en Kali): **VS Code** del repo oficial de Microsoft y
+- **Regla para lo que no está en Kali:** solo se usa una alternativa si es del propio fabricante
+  o de una tienda verificada, firmada, que se actualice sola, y tras investigarla.
+- **Aplicado a** (no existen al día en Kali): **VS Code** del repo oficial de Microsoft y
   **Obsidian** de Flathub (`scripts/35-apps.sh`). Antes de añadir el repo de Microsoft se
   comprueba la huella de su clave (`BC52 8686 B50D 79E3 39D3 721C EB3E 94AD BE12 29CF`); si no
   coincide, aborta. apt verifica después su firma en cada actualización, y Flatpak hace lo mismo
   con la de Flathub. `deox-auditar` no cubre estas dos apps (no están en la base de datos de Debian):
   mantenlas al día con `sudo apt full-upgrade` y `flatpak update`.
+  Investigación (2026-11-28): repo de Microsoft con `InRelease` firmado por esa clave y
+  actualizado el día anterior; Obsidian en Flathub publicado por Obsidian, marcado como
+  verificado, versión 1.15.1. El `code-oss` de Kali (1.99) se descartó por atrasado.
 - apt comprueba la **firma GPG** de Kali en cada actualización.
 - La **ISO** se verifica con la clave oficial de Kali
   (`827C 8569 F251 8CC6 77FE CA1A ED65 462E C8D5 E4C5`, en vigor hasta 2028) y su SHA256.
