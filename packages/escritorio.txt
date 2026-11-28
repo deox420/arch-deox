@@ -29,9 +29,11 @@ zsh-autosuggestions
 zsh-syntax-highlighting
 starship
 
-# --- Login (pantalla de entrada en modo texto) ---
-greetd
-tuigreet
+# --- Login gráfico (el de Kali) + llavero desbloqueado al entrar ---
+lightdm
+lightdm-gtk-greeter
+gnome-keyring
+libpam-gnome-keyring   # el llavero se abre con tu contraseña de usuario: sin 3ª contraseña
 
 # --- Portapapeles y capturas ---
 wl-clipboard

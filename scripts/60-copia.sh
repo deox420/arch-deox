@@ -17,7 +17,8 @@ EXTRAS=(cajas Proyectos Notas)
 
 dir_tipo() {  # carpeta real de un tipo XDG; vacío si no hay
   local d; d="$(xdg-user-dir "$1" 2>/dev/null || true)"
-  [ -n "$d" ] && [ "$d" != "$HOME" ] && echo "$d"
+  [ -n "$d" ] && [ "${d%/}" != "$HOME" ] && echo "$d"
+  return 0  # sin carpeta = salida vacía (no es un error: el que llama usa su ruta de reserva)
 }
 
 hacer_copia() {
@@ -124,10 +125,10 @@ restaurar() {
     if [ -f "$tmp/firefox.tar" ]; then
       mkdir -p "$HOME/kali-deox-restaurado"
       tar -C "$HOME/kali-deox-restaurado" -xf "$tmp/firefox.tar"
-      aviso "Perfil de Firefox en ~/kali-deox-restaurado/.mozilla (NO activado):"
+      aviso "Perfil de Firefox en ~/kali-deox-restaurado/ (carpeta .mozilla o .config/mozilla; NO activado):"
       echo "     Kali usa Firefox ESR (más antiguo que el de CachyOS) y un perfil más nuevo puede"
       echo "     dar problemas. Lo seguro: usa Firefox Sync, o importa marcadores desde"
-      echo "     ~/kali-deox-restaurado/.mozilla/firefox/*/bookmarkbackups/"
+      echo "     ~/kali-deox-restaurado/{.mozilla,.config/mozilla}/firefox/*/bookmarkbackups/"
     fi
   fi
   ok "Restauración terminada."

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 20-escritorio.sh — el escritorio kali-deox: Hyprland + Waybar + Rofi + Mako +
-# Kitty + login greetd/tuigreet, con tus dotfiles y el tema por defecto.
+# Kitty + login gráfico LightDM, con tus dotfiles y el tema por defecto.
 #   bash scripts/20-escritorio.sh
 source "$(dirname "$0")/lib.sh"
 no_root; exigir_kali
@@ -23,7 +23,7 @@ if command -v Hyprland >/dev/null; then
   fi
 fi
 
-info "4/4 · Pantalla de login (greetd + tuigreet)"
+info "4/4 · Pantalla de login (LightDM, gráfica)"
 bash "$REPO/scripts/25-login.sh"
 
 info "Escritorio listo. Siguiente:  bash scripts/30-hacking.sh"

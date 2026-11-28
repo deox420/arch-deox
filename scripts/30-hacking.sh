@@ -74,4 +74,4 @@ ok "Carpeta de trabajo: ~/cajas  (en la terminal: 'caja nombre-maquina')"
 echo "   Listas de palabras: /usr/share/wordlists y /usr/share/seclists"
 echo "   rockyou viene comprimido:  sudo gunzip /usr/share/wordlists/rockyou.txt.gz"
 
-info "Herramientas listas. Siguiente:  bash scripts/40-seguridad.sh"
+info "Herramientas listas. Siguiente:  bash scripts/35-apps.sh"
