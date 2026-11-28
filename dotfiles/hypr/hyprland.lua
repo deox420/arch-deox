@@ -63,6 +63,11 @@ local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
 if not path:find(home .. "/.local/bin", 1, true) then
     hl.env("PATH", home .. "/.local/bin:" .. path)
 end
+-- Apps Flatpak (Obsidian): que el lanzador (rofi) las vea aunque el login no cargue /etc/profile.d.
+local datos = os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+if not datos:find("flatpak/exports", 1, true) then
+    hl.env("XDG_DATA_DIRS", home .. "/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:" .. datos)
+end
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")

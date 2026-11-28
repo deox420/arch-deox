@@ -31,6 +31,8 @@ Necesitas:
    | **2 · ISO** | Descarga la última Kali (~5 GB), comprueba la **firma oficial de Kali** (huella `827C 8569 F251 8CC6 77FE CA1A ED65 462E C8D5 E4C5`) y el hash. Si algo no cuadra, la borra. | Esperar. |
    | **3 · USB** | Graba la ISO en el pendrive y la **verifica byte a byte**. Se niega a tocar el disco del sistema o el de la copia. | Meter el pendrive y **escribir su nombre** (ej. `sdb`) para confirmar. |
 
+   > **Juegos:** `~/Games` y Steam/Lutris **no se migran** (en Kali no habrá juegos). El script
+   > te enseña esa carpeta en la lista de "NO se copian": no la añadas.
    > ¿Algo se corta? Vuelve a lanzar `bash migrar.sh`: recuerda dónde ibas.
    > También puedes ir paso a paso: `bash migracion/migrar-desde-cachyos.sh copia|iso|usb`.
 
@@ -74,8 +76,9 @@ bash migrar.sh
 El asistente (`scripts/bootstrap.sh`) va por bloques y **siempre pregunta**:
 
 1. **Sistema** – comprueba repos, actualiza todo, drivers Intel, español.
-2. **Escritorio** – Hyprland + barra + lanzador + login nuevo. Valida la configuración.
+2. **Escritorio** – Hyprland + barra + lanzador, y deja el login gráfico abriendo Hyprland.
 3. **Hacking** – elige `kali-linux-default` (~12 GB) o `kali-linux-large` (~21 GB) y extras.
+   **Apps** – VS Code (repo oficial de Microsoft) y Obsidian (Flathub).
 4. **Seguridad** – cortafuegos, AppArmor, aviso semanal de actualizaciones.
 5. **Snapshots** – una "foto" del sistema para volver atrás si algo se rompe.
 6. **Tus datos** – restaura la copia (te pedirá la contraseña del cifrado).
@@ -83,7 +86,8 @@ El asistente (`scripts/bootstrap.sh`) va por bloques y **siempre pregunta**:
 Antes de instalar cada bloque verás una **auditoría de seguridad** (explicada en
 [SEGURIDAD.md](SEGURIDAD.md)).
 
-Reinicia (`sudo reboot`). En el login pulsa **Enter** → Hyprland. 🎉
+Reinicia (`sudo reboot`). Al encender solo te pedirá **dos contraseñas**: la del cifrado del
+disco y la tuya en la pantalla de login, que abre Hyprland. 🎉
 Pulsa **`SUPER + F1`** para ver los atajos.
 
 ---
@@ -92,8 +96,10 @@ Pulsa **`SUPER + F1`** para ver los atajos.
 
 | Problema | Solución |
 |---|---|
-| Pantalla negra / Hyprland no arranca | En el login pulsa **F3** y elige **Xfce**. Luego mira `Hyprland --verify-config`. |
-| No aparece el login nuevo | `Ctrl+Alt+F2`, entra, y `sudo systemctl enable greetd` (o vuelve a lightdm: `sudo systemctl disable greetd && sudo systemctl enable lightdm`). |
+| Pantalla negra / Hyprland no arranca | En el login abre el **menú de sesiones** (arriba a la derecha) y elige **Xfce**. Luego mira `Hyprland --verify-config`. |
+| Vuelve a abrir Xfce en vez de Hyprland | Elige **Hyprland** en el menú de sesiones del login una vez (lo recordará), o relanza `bash scripts/25-login.sh`. |
+| Te pide una tercera contraseña ("llavero") | `sudo apt install libpam-gnome-keyring` y reinicia: el llavero se abrirá con tu contraseña de login. |
+| No aparece el login | `Ctrl+Alt+F2`, entra, y `sudo systemctl enable lightdm` (mira errores con `journalctl -b -u lightdm`). |
 | Una actualización rompió algo | `sudo timeshift --restore` (ver `scripts/50-snapshots.sh`). |
 | La barra desapareció | `SUPER + SHIFT + W`. |
 | Arranca a una pantalla vacía o a "Limine" | Queda la entrada de arranque de CachyOS. Arranca Kali con **F10/F11**, mira `sudo efibootmgr` y borra la entrada vieja con `sudo efibootmgr -b XXXX -B` (XXXX = el número de la línea "Limine"). |

@@ -18,6 +18,10 @@ Usuario `deox`, nuevo en Linux.
    (a) existir en el repo oficial de Kali, (b) pasar `deox-auditar --simular` sin
    `[ACTUALIZA YA]`, y (c) no arrastrar servicios innecesarios (ej. exim4). Nada de repos de
    terceros, PPAs, `curl | sh` ni binarios sueltos. Solo repos `kali-rolling` oficiales.
+   **Única excepción** (pedida por el usuario el 2026-11-28, porque no están en Kali): **VS Code**
+   desde el repo oficial de Microsoft (clave `BC52 8686 B50D 79E3 39D3 721C EB3E 94AD BE12 29CF`
+   comprobada antes de añadirlo) y **Obsidian** desde Flathub (app verificada). Las instala
+   `scripts/35-apps.sh`. No añadas más fuentes externas sin preguntar.
 5. **Nunca** hagas commit de secretos (claves, `.gpg` de copias, contraseñas wifi).
 6. **Family-friendly:** el usuario es nuevo. Explica lo que haces, **en español**, cercano.
 7. **Antes de cada commit:** `bash tests/verificar.sh` (y en Kali con Hyprland instalado,
@@ -27,7 +31,12 @@ Usuario `deox`, nuevo en Linux.
 - **Hyprland ≥ 0.57 usa config en Lua** (`hyprland.lua`, API `hl.*`). El antiguo
   `hyprland.conf` ya NO se lee. `hyprlock`/`hypridle` siguen con su formato propio.
   `hyprctl dispatch` también usa sintaxis Lua: `hyprctl dispatch 'hl.dsp.exit()'`.
-- Sesión: `start-hyprland` (envoltorio oficial). greetd en Debian/Kali corre como `_greetd`.
+- Sesión: `start-hyprland` (envoltorio oficial; `hyprland.desktop` en `/usr/share/wayland-sessions`).
+- Login: **LightDM** (gráfico, el de Kali), sesión por defecto `hyprland` vía
+  `/etc/lightdm/lightdm.conf.d/50-kali-deox.conf` + `~/.dmrc` + AccountsService (LightDM recuerda la
+  última sesión). Decisión del usuario: solo **2 contraseñas** al encender (cifrado del disco +
+  login gráfico); `libpam-gnome-keyring` evita una 3ª del llavero. greetd/tuigreet descartados.
+- Sin juegos (Steam/Lutris): decisión del usuario; `~/Games` no se migra.
 - Fondo con `swaybg` (vía `deox-fondo`), no hyprpaper.
 - Colores: `dotfiles/temas/*.tema` + plantillas `*.tpl` → `deox-tema` las rellena en `~/.config`.
 - Ajustes personales de Hyprland: `~/.config/hypr/usuario.lua` (se crea una vez, no se pisa).
@@ -36,8 +45,8 @@ Usuario `deox`, nuevo en Linux.
 ## Estructura
 - `migrar.sh` → entrada única (detecta CachyOS/Kali).
 - `migracion/migrar-desde-cachyos.sh` → copia + ISO (GPG/SHA256) + USB + instrucciones.
-- `scripts/` → `bootstrap.sh`, `10-sistema`, `20-escritorio`, `25-login`, `30-hacking`,
+- `scripts/` → `bootstrap.sh`, `10-sistema`, `20-escritorio`, `25-login`, `30-hacking`, `35-apps`,
   `40-seguridad`, `50-snapshots`, `60-copia`, `instalar-dotfiles.sh`, `lib.sh`.
 - `dotfiles/` → `hypr/ waybar/ rofi/ mako/ kitty/ wlogout/ fastfetch/ zsh/ temas/ bin/`.
 - `packages/` → `base.txt`, `escritorio.txt`, `hacking-extra.txt`.
-- `sistema/greetd-config.toml` · `tests/verificar.sh` · `docs/`.
+- `sistema/lightdm-kali-deox.conf` · `tests/verificar.sh` · `docs/`.
