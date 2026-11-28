@@ -133,7 +133,7 @@ copia() {
   info "Tamaño de lo que se va a copiar"
   for t in "${tipos[@]}"; do
     src="$(xdg-user-dir "$t" 2>/dev/null || true)"
-    [ -n "$src" ] && [ "$src" != "$HOME" ] && [ -d "$src" ] || continue
+    [ -n "$src" ] && [ "${src%/}" != "$HOME" ] && [ -d "$src" ] || continue
     printf '     %-12s %-45s %s\n' "$t" "${src/#$HOME/\~}" "$(du -sh "$src" 2>/dev/null | cut -f1)"
     total=$((total + $(du -sk "$src" 2>/dev/null | cut -f1)))
   done
@@ -175,7 +175,7 @@ copia() {
 
   for t in "${tipos[@]}"; do
     src="$(xdg-user-dir "$t" 2>/dev/null || true)"
-    [ -n "$src" ] && [ "$src" != "$HOME" ] && [ -d "$src" ] || continue
+    [ -n "$src" ] && [ "${src%/}" != "$HOME" ] && [ -d "$src" ] || continue
     echo "   · $t"
     mkdir -p "$DESTINO/datos/$t"
     rsync "${RSYNC_OPTS[@]}" --info=progress2 --no-inc-recursive "$src"/ "$DESTINO/datos/$t"/ 2>>"$LOG" \

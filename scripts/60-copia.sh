@@ -17,7 +17,8 @@ EXTRAS=(cajas Proyectos Notas)
 
 dir_tipo() {  # carpeta real de un tipo XDG; vacío si no hay
   local d; d="$(xdg-user-dir "$1" 2>/dev/null || true)"
-  [ -n "$d" ] && [ "$d" != "$HOME" ] && echo "$d"
+  [ -n "$d" ] && [ "${d%/}" != "$HOME" ] && echo "$d"
+  return 0  # sin carpeta = salida vacía (no es un error: el que llama usa su ruta de reserva)
 }
 
 hacer_copia() {
